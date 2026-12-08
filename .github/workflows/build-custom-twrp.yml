@@ -41,6 +41,7 @@ jobs:
           ~/repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
           rm -rf ~/twrp/bootable/recovery
           git clone --depth=1 -b twrp-16.0 https://github.com/WASDDestroy/android_bootable_recovery.git ~/twrp/bootable/recovery
+          mkdir -p ~/twrp/device/lenovo
           rm -rf ~/twrp/device/lenovo/topaz
           cp -a $GITHUB_WORKSPACE/dtsrc ~/twrp/device/lenovo/topaz
 
