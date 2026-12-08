@@ -9,11 +9,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 240
     steps:
-      - name: Free disk space
+      - name: Free disk space + add swap
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk
-          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk /usr/share/swift /opt/hostedtoolcache
+          sudo swapoff -a 2>/dev/null || true
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          echo "=== disk ==="; df -h /
+          echo "=== mem ==="; free -h
 
       - name: Checkout device tree
         uses: actions/checkout@v4
@@ -67,10 +74,20 @@ jobs:
           cd ~/twrp
           source build/envsetup.sh
           lunch twrp_topaz bp2a userdebug
-          mka recoveryimage -j$(nproc)
+          set -o pipefail
+          mka recoveryimage -j4 2>&1 | tee ~/build.log
           ls -l out/target/product/topaz/recovery.img
 
-      - name: Upload
+      - name: Upload build log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp_build_log
+          path: /home/runner/build.log
+          retention-days: 7
+
+      - name: Upload recovery.img
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: twrp_topaz_autowipe
