@@ -68,10 +68,12 @@ jobs:
           cd ~/twrp
           KEY=device/lenovo/topaz/recovery/root/avbpowertool/tools/testkey_rsa4096.pem
           mkdir -p "$(dirname "$KEY")"
-          # AOSP avb test data 閲岀殑鍏紑 testkey锛圧SA4096 绉侀挜锛夛紝涓庝箣鍓嶅埛鏈虹敤鐨勭浉鍚?          cp external/avb/test/data/testkey_rsa4096.pem "$KEY"
+          SRC=external/avb/test/data/testkey_rsa4096.pem
+          echo "source key exists? $(test -f "$SRC" && echo yes || echo no)"
+          cp "$SRC" "$KEY"
           ls -l "$KEY"
           head -1 "$KEY"
-          echo "AVB signing kept ENABLED (proper testkey provided)"
+          echo "AVB signing kept ENABLED"
 
       - name: Build
         env:
