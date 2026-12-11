@@ -1,0 +1,2 @@
+# part x y: top-left in the 3200x2000 design render
+top 0 0
